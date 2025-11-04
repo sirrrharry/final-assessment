@@ -7,7 +7,9 @@ import {
   StyleSheet, 
   Alert, 
   KeyboardAvoidingView, 
-  Platform 
+  Platform,
+  ScrollView,
+  ActivityIndicator
 } from 'react-native';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '../../firebase';
@@ -17,29 +19,51 @@ export default function ForgotPasswordScreen({ navigation }) {
   const [loading, setLoading] = useState(false);
 
   const handleResetPassword = async () => {
-    if (!email) {
+    if (!email.trim()) {
       Alert.alert('Error', 'Please enter your email address');
       return;
     }
 
-    if (!email.includes('@')) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
       Alert.alert('Error', 'Please enter a valid email address');
       return;
     }
 
     setLoading(true);
     try {
-      await sendPasswordResetEmail(auth, email);
+      await sendPasswordResetEmail(auth, email.trim());
       Alert.alert(
-        'Success', 
-        'Password reset email sent! Please check your inbox.',
-        [{ text: 'OK', onPress: () => navigation.goBack() }]
+        'Email Sent! 📧', 
+        'Password reset instructions have been sent to your email address.',
+        [
+          { 
+            text: 'Back to Login', 
+            onPress: () => navigation.navigate('LogIn') 
+          }
+        ]
       );
     } catch (error) {
+      console.log('Password reset error:', error);
       let errorMessage = 'Failed to send reset email. Please try again.';
-      if (error.code === 'auth/user-not-found') {
-        errorMessage = 'No account found with this email address.';
+      
+      switch (error.code) {
+        case 'auth/user-not-found':
+          errorMessage = 'No account found with this email address.';
+          break;
+        case 'auth/invalid-email':
+          errorMessage = 'Invalid email address format.';
+          break;
+        case 'auth/too-many-requests':
+          errorMessage = 'Too many attempts. Please try again later.';
+          break;
+        case 'auth/network-request-failed':
+          errorMessage = 'Network error. Please check your connection.';
+          break;
+        default:
+          errorMessage = error.message || 'An unexpected error occurred.';
       }
+      
       Alert.alert('Error', errorMessage);
     } finally {
       setLoading(false);
@@ -51,41 +75,69 @@ export default function ForgotPasswordScreen({ navigation }) {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <View style={styles.content}>
-        <Text style={styles.title}>Reset Password</Text>
-        <Text style={styles.subtitle}>
-          Enter your email address and we'll send you a link to reset your password.
-        </Text>
-        
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
-          placeholderTextColor="#999"
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          editable={!loading}
-        />
-
-        <TouchableOpacity 
-          style={[styles.button, loading && styles.buttonDisabled]} 
-          onPress={handleResetPassword}
-          disabled={loading}
-        >
-          <Text style={styles.buttonText}>
-            {loading ? 'Sending...' : 'Send Reset Link'}
+      <ScrollView 
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.header}>
+          <Text style={styles.title}>Reset Password</Text>
+          <Text style={styles.subtitle}>
+            Enter your email address and we'll send you instructions to reset your password
           </Text>
-        </TouchableOpacity>
+        </View>
 
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-          disabled={loading}
-        >
-          <Text style={styles.backButtonText}>Back to Sign In</Text>
-        </TouchableOpacity>
-      </View>
+        <View style={styles.form}>
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>Email Address</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Enter your email address"
+              placeholderTextColor="#999"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              textContentType="emailAddress"
+              editable={!loading}
+            />
+          </View>
+
+          <TouchableOpacity 
+            style={[
+              styles.button, 
+              loading && styles.buttonDisabled,
+              !email.trim() && styles.buttonDisabled
+            ]} 
+            onPress={handleResetPassword}
+            disabled={loading || !email.trim()}
+          >
+            {loading ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>Send Reset Link</Text>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.backButton}
+            onPress={() => navigation.navigate('LogIn')}
+            disabled={loading}
+          >
+            <Text style={styles.backButtonText}>← Back to Sign In</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.infoSection}>
+          <Text style={styles.infoTitle}>Didn't receive the email?</Text>
+          <Text style={styles.infoText}>
+            • Check your spam folder{"\n"}
+            • Make sure you entered the correct email{"\n"}
+            • Wait a few minutes and try again
+          </Text>
+        </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -95,56 +147,106 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: 20,
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingVertical: 40,
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: 40,
+    marginTop: 20,
   },
   title: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: 'bold',
-    marginBottom: 10,
     textAlign: 'center',
-    color: '#333',
+    marginBottom: 16,
+    color: '#1a1a1a',
   },
   subtitle: {
     fontSize: 16,
     textAlign: 'center',
-    marginBottom: 40,
     color: '#666',
     lineHeight: 24,
+    paddingHorizontal: 10,
+  },
+  form: {
+    width: '100%',
+    marginBottom: 40,
+  },
+  inputContainer: {
+    marginBottom: 24,
+  },
+  label: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 8,
+    color: '#333',
   },
   input: {
-    backgroundColor: '#f8f9fa',
-    borderWidth: 1,
-    borderColor: '#e9ecef',
-    padding: 15,
-    marginBottom: 20,
-    borderRadius: 10,
+    backgroundColor: '#f8f8f8',
+    borderWidth: 2,
+    borderColor: '#e8e8e8',
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     fontSize: 16,
     color: '#333',
   },
   button: {
-    backgroundColor: '#007AFF',
-    padding: 16,
-    borderRadius: 10,
+    backgroundColor: '#FF385C',
+    paddingVertical: 16,
+    borderRadius: 12,
     alignItems: 'center',
-    marginBottom: 15,
+    marginBottom: 16,
+    shadowColor: '#FF385C',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
   },
   buttonDisabled: {
-    backgroundColor: '#ccc',
+    backgroundColor: '#cbd5e1',
+    shadowOpacity: 0,
   },
   buttonText: {
     color: '#fff',
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: 'bold',
   },
   backButton: {
-    padding: 15,
+    paddingVertical: 16,
+    borderRadius: 12,
     alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#e8e8e8',
+    backgroundColor: '#fafafa',
   },
   backButtonText: {
-    color: '#007AFF',
+    color: '#666',
     fontSize: 16,
+    fontWeight: '600',
+  },
+  infoSection: {
+    backgroundColor: '#f8fafc',
+    padding: 20,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#f1f5f9',
+  },
+  infoTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 12,
+    color: '#333',
+  },
+  infoText: {
+    fontSize: 14,
+    color: '#666',
+    lineHeight: 20,
   },
 });

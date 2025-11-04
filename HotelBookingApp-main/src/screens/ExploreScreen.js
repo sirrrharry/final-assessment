@@ -72,13 +72,16 @@ export default function ExploreScreen({ navigation }) {
     <TouchableOpacity
       style={styles.hotelCard}
       onPress={() => navigation.navigate('HotelDetails', { hotel: item })}
+      activeOpacity={0.8}
     >
       <Image source={{ uri: item.image }} style={styles.hotelImage} />
       <View style={styles.hotelInfo}>
         <Text style={styles.hotelName}>{item.name}</Text>
-        <Text style={styles.hotelLocation}>{item.location}</Text>
+        <Text style={styles.hotelLocation}>📍 {item.location}</Text>
         <View style={styles.ratingContainer}>
-          <Text style={styles.rating}>★ {item.rating}</Text>
+          <View style={styles.ratingWrapper}>
+            <Text style={styles.rating}>★ {item.rating}</Text>
+          </View>
           <Text style={styles.price}>${item.price}/night</Text>
         </View>
       </View>
@@ -87,9 +90,13 @@ export default function ExploreScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Find Your Perfect Stay</Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>Find Your Perfect Stay</Text>
+        <Text style={styles.subtitle}>Discover amazing hotels worldwide</Text>
+      </View>
       
       <View style={styles.filterContainer}>
+        <Text style={styles.filterLabel}>Sort by:</Text>
         <TouchableOpacity 
           style={[styles.filterButton, sortBy === 'price' && styles.filterButtonActive]}
           onPress={() => setSortBy('price')}
@@ -123,8 +130,12 @@ export default function ExploreScreen({ navigation }) {
         renderItem={renderHotelCard}
         keyExtractor={item => item.id}
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.listContent}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>No hotels found.</Text>
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No hotels found</Text>
+            <Text style={styles.emptySubtext}>Try adjusting your search criteria</Text>
+          </View>
         }
       />
     </View>
@@ -134,85 +145,140 @@ export default function ExploreScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
     backgroundColor: '#fff',
+    marginTop: 40,
+    fontFamily: 'poppins',
+    
+  },
+  header: {
+    padding: 24,
+    paddingBottom: 16,
+    backgroundColor: '#f8fafc',
   },
   title: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: 'bold',
-    marginBottom: 20,
-    color: '#333',
+    marginBottom: 8,
+    color: '#1a1a1a',
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#666',
+    fontWeight: '500',
   },
   filterContainer: {
     flexDirection: 'row',
-    marginBottom: 20,
+    alignItems: 'center',
+    padding: 16,
+    paddingTop: 8,
+    backgroundColor: '#f8fafc',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e8e8e8',
+  },
+  filterLabel: {
+    fontSize: 14,
+    color: '#666',
+    marginRight: 12,
+    fontWeight: '500',
   },
   filterButton: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 20,
-    backgroundColor: '#f0f0f0',
-    marginRight: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 16,
+    backgroundColor: '#f1f5f9',
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: '#e8e8e8',
   },
   filterButtonActive: {
-    backgroundColor: '#007AFF',
+    backgroundColor: '#FF385C',
+    borderColor: '#FF385C',
   },
   filterText: {
     color: '#666',
-    fontWeight: '500',
+    fontWeight: '600',
+    fontSize: 14,
   },
   filterTextActive: {
     color: '#fff',
   },
+  listContent: {
+    padding: 16,
+    paddingBottom: 20,
+  },
   hotelCard: {
     backgroundColor: '#fff',
-    borderRadius: 15,
-    marginBottom: 15,
+    borderRadius: 20,
+    marginBottom: 16,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: { 
+      width: 0, 
+      height: 4 
+    },
     shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowRadius: 12,
+    elevation: 6,
+    borderWidth: 1,
+    borderColor: '#f1f5f9',
   },
   hotelImage: {
     width: '100%',
     height: 200,
-    borderTopLeftRadius: 15,
-    borderTopRightRadius: 15,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
   },
   hotelInfo: {
-    padding: 15,
+    padding: 20,
   },
   hotelName: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
-    marginBottom: 5,
-    color: '#333',
+    marginBottom: 6,
+    color: '#1a1a1a',
+    lineHeight: 24,
   },
   hotelLocation: {
-    fontSize: 14,
+    fontSize: 15,
     color: '#666',
-    marginBottom: 10,
+    marginBottom: 16,
+    fontWeight: '500',
   },
   ratingContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+  ratingWrapper: {
+    backgroundColor: '#FFF5F7',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#FFE4E8',
+  },
   rating: {
-    fontSize: 16,
-    color: '#FF9529',
-    fontWeight: '600',
+    fontSize: 15,
+    color: '#FF385C',
+    fontWeight: '700',
   },
   price: {
-    fontSize: 18,
+    fontSize: 22,
     fontWeight: 'bold',
-    color: '#007AFF',
+    color: '#FF385C',
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    paddingVertical: 60,
   },
   emptyText: {
-    textAlign: 'center',
-    fontSize: 16,
+    fontSize: 18,
     color: '#666',
-    marginTop: 50,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  emptySubtext: {
+    fontSize: 14,
+    color: '#999',
+    textAlign: 'center',
   },
 });

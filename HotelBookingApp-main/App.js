@@ -4,7 +4,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from './firebase';
-import { Text } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 
 // Import screens
 import OnboardingScreen from './src/screens/OnboardingScreen';
@@ -20,51 +20,92 @@ import DealsScreen from './src/screens/DealsScreen';
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
-// Main Tab Navigator
+
+function CustomTabBar({ state, descriptors, navigation }) {
+  return (
+    <View style={styles.tabContainer}>
+      {state.routes.map((route, index) => {
+        const { options } = descriptors[route.key];
+        const label = options.tabBarLabel !== undefined
+          ? options.tabBarLabel
+          : options.title !== undefined
+          ? options.title
+          : route.name;
+
+        const isFocused = state.index === index;
+
+        const onPress = () => {
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
+
+          if (!isFocused && !event.defaultPrevented) {
+            navigation.navigate(route.name);
+          }
+        };
+
+        return (
+          <TouchableOpacity
+            key={route.key}
+            accessibilityRole="button"
+            accessibilityState={isFocused ? { selected: true } : {}}
+            accessibilityLabel={options.tabBarAccessibilityLabel}
+            testID={options.tabBarTestID}
+            onPress={onPress}
+            style={[styles.tabItem, isFocused && styles.tabItemActive]}
+            activeOpacity={0.7}
+          >
+            <Text style={[styles.tabLabel, isFocused && styles.tabLabelActive]}>
+              {label}
+            </Text>
+            {isFocused && <View style={styles.activeIndicator} />}
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
+
+import { TouchableOpacity } from 'react-native';
+
+
 function MainTabNavigator() {
   return (
     <Tab.Navigator
+      tabBar={(props) => <CustomTabBar {...props} />}
       screenOptions={{
-        tabBarActiveTintColor: '#007AFF',
-        tabBarInactiveTintColor: '#8E8E93',
         headerShown: false,
       }}
     >
       <Tab.Screen 
-        name="ExploreTab" 
+        name="Explore" 
         component={ExploreScreen}
         options={{
           tabBarLabel: 'Explore',
-          tabBarIcon: ({ focused, color, size }) => (
-            <Text style={{ fontSize: size, color }}>🏨</Text>
-          ),
         }}
       />
       <Tab.Screen 
-        name="DealsTab" 
+        name="Deals" 
         component={DealsScreen}
         options={{
           tabBarLabel: 'Deals',
-          tabBarIcon: ({ focused, color, size }) => (
-            <Text style={{ fontSize: size, color }}>🔥</Text>
-          ),
         }}
       />
       <Tab.Screen 
-        name="ProfileTab" 
+        name="Profile" 
         component={ProfileScreen}
         options={{
           tabBarLabel: 'Profile',
-          tabBarIcon: ({ focused, color, size }) => (
-            <Text style={{ fontSize: size, color }}>👤</Text>
-          ),
         }}
       />
     </Tab.Navigator>
   );
 }
 
-// Auth Stack
+
 function AuthStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
@@ -75,7 +116,7 @@ function AuthStack() {
   );
 }
 
-// Main App Stack (includes tabs and detail screens)
+
 function AppStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
@@ -92,7 +133,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Skip AsyncStorage for now to avoid complexity
+    
     setIsFirstLaunch(false);
     
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -121,3 +162,51 @@ export default function App() {
     </NavigationContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  tabContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#fff',
+    borderTopWidth: 1,
+    borderTopColor: '#f1f5f9',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: -2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 8,
+    marginBottom: 20,
+  },
+  tabItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginHorizontal: 4,
+  },
+  tabItemActive: {
+    backgroundColor: '#FFF5F7',
+  },
+  tabLabel: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#666',
+  },
+  tabLabelActive: {
+    color: '#FF385C',
+    fontWeight: '600',
+  },
+  activeIndicator: {
+    position: 'absolute',
+    bottom: 4,
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#FF385C',
+  },
+});

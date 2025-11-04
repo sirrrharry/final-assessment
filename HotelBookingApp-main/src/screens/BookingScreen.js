@@ -128,7 +128,7 @@ export default function BookingScreen({ route, navigation }) {
       <Text style={styles.title}>Book Your Stay</Text>
       <Text style={styles.hotelName}>{hotel.name}</Text>
 
-      {/* Check-in Date */}
+  
       <View style={styles.section}>
         <Text style={styles.label}>Check-in Date</Text>
         <TouchableOpacity 
@@ -149,7 +149,7 @@ export default function BookingScreen({ route, navigation }) {
         )}
       </View>
 
-      {/* Check-out Date */}
+    
       <View style={styles.section}>
         <Text style={styles.label}>Check-out Date</Text>
         <TouchableOpacity 
@@ -170,7 +170,7 @@ export default function BookingScreen({ route, navigation }) {
         )}
       </View>
 
-      {/* Guests */}
+    
       <View style={styles.section}>
         <Text style={styles.label}>Guests</Text>
         <View style={styles.counterContainer}>
@@ -192,7 +192,7 @@ export default function BookingScreen({ route, navigation }) {
         </View>
       </View>
 
-      {/* Rooms */}
+     
       <View style={styles.section}>
         <Text style={styles.label}>Rooms</Text>
         <View style={styles.counterContainer}>
@@ -214,7 +214,7 @@ export default function BookingScreen({ route, navigation }) {
         </View>
       </View>
 
-      {/* Stay Duration */}
+   
       <View style={styles.section}>
         <Text style={styles.label}>Stay Duration</Text>
         <Text style={styles.durationText}>
@@ -222,7 +222,7 @@ export default function BookingScreen({ route, navigation }) {
         </Text>
       </View>
 
-      {/* Price Breakdown */}
+     
       <View style={styles.priceSection}>
         <Text style={styles.priceTitle}>Price Breakdown</Text>
         <View style={styles.priceRow}>
@@ -233,13 +233,13 @@ export default function BookingScreen({ route, navigation }) {
         </View>
       </View>
 
-      {/* Total */}
+      
       <View style={styles.totalSection}>
         <Text style={styles.totalLabel}>Total</Text>
         <Text style={styles.totalAmount}>${calculateTotal()}</Text>
       </View>
 
-      {/* Confirm Button */}
+     
       <TouchableOpacity 
         style={[styles.confirmButton, loading && styles.buttonDisabled]} 
         onPress={handleConfirmBooking}
@@ -252,7 +252,7 @@ export default function BookingScreen({ route, navigation }) {
         )}
       </TouchableOpacity>
 
-      {/* Back Button */}
+ 
       <TouchableOpacity 
         style={styles.backButton}
         onPress={() => navigation.goBack()}
@@ -271,88 +271,101 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   title: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: 'bold',
-    marginBottom: 5,
+    marginBottom: 8,
     textAlign: 'center',
-    color: '#333',
+    color: '#1a1a1a',
   },
   hotelName: {
-    fontSize: 18,
-    color: '#007AFF',
+    fontSize: 20,
+    color: '#FF385C',
     textAlign: 'center',
-    marginBottom: 30,
+    marginBottom: 40,
     fontWeight: '600',
   },
   section: {
-    marginBottom: 25,
+    marginBottom: 28,
   },
   label: {
     fontSize: 16,
     fontWeight: '600',
-    marginBottom: 10,
+    marginBottom: 12,
     color: '#333',
   },
   dateButton: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    padding: 15,
-    borderRadius: 10,
-    backgroundColor: '#f8f9fa',
+    borderWidth: 2,
+    borderColor: '#e8e8e8',
+    padding: 18,
+    borderRadius: 16,
+    backgroundColor: '#fafafa',
   },
   dateText: {
     fontSize: 16,
     color: '#333',
     textAlign: 'center',
+    fontWeight: '500',
   },
   counterContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 10,
-    padding: 10,
-    backgroundColor: '#f8f9fa',
+    borderWidth: 2,
+    borderColor: '#e8e8e8',
+    borderRadius: 16,
+    padding: 12,
+    backgroundColor: '#fafafa',
   },
   counterButton: {
-    backgroundColor: '#007AFF',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    backgroundColor: '#FF385C',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
+    shadowColor: '#FF385C',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
   },
   counterText: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
     color: '#fff',
   },
   counterValue: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#333',
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#1a1a1a',
   },
   durationText: {
-    fontSize: 16,
-    color: '#007AFF',
-    fontWeight: '600',
+    fontSize: 18,
+    color: '#FF385C',
+    fontWeight: '700',
     textAlign: 'center',
-    padding: 10,
-    backgroundColor: '#f0f8ff',
-    borderRadius: 8,
+    padding: 16,
+    backgroundColor: '#FFF5F7',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#FFE4E8',
   },
   priceSection: {
-    backgroundColor: '#f8f9fa',
-    padding: 20,
-    borderRadius: 15,
-    marginBottom: 20,
+    backgroundColor: '#f8fafc',
+    padding: 24,
+    borderRadius: 20,
+    marginBottom: 24,
+    borderWidth: 1,
+    borderColor: '#f1f5f9',
   },
   priceTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
-    marginBottom: 15,
-    color: '#333',
+    marginBottom: 16,
+    color: '#1a1a1a',
   },
   priceRow: {
     flexDirection: 'row',
@@ -361,58 +374,72 @@ const styles = StyleSheet.create({
   },
   priceLabel: {
     color: '#666',
-    fontSize: 14,
+    fontSize: 15,
+    flex: 1,
+    flexWrap: 'wrap',
   },
   priceValue: {
-    fontWeight: '600',
-    color: '#333',
+    fontWeight: '700',
+    color: '#1a1a1a',
     fontSize: 16,
+    marginLeft: 12,
   },
   totalSection: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: '#eee',
-    paddingTop: 15,
-    marginBottom: 30,
+    borderTopWidth: 2,
+    borderTopColor: '#f1f5f9',
+    paddingTop: 20,
+    marginBottom: 32,
   },
   totalLabel: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#1a1a1a',
   },
   totalAmount: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: '#007AFF',
+    color: '#FF385C',
   },
   confirmButton: {
-    backgroundColor: '#007AFF',
-    padding: 18,
-    borderRadius: 12,
+    backgroundColor: '#FF385C',
+    padding: 20,
+    borderRadius: 16,
     alignItems: 'center',
-    marginBottom: 15,
+    marginBottom: 16,
+    shadowColor: '#FF385C',
+    shadowOffset: {
+      width: 0,
+      height: 6,
+    },
+    shadowOpacity: 0.4,
+    shadowRadius: 12,
+    elevation: 8,
   },
   buttonDisabled: {
-    backgroundColor: '#ccc',
+    backgroundColor: '#cbd5e1',
+    shadowOpacity: 0,
   },
   confirmButtonText: {
     color: '#fff',
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   backButton: {
-    padding: 15,
+    padding: 18,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: '#e8e8e8',
+    borderRadius: 16,
     marginBottom: 20,
+    backgroundColor: '#fafafa',
   },
   backButtonText: {
     color: '#666',
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '600',
   },
 });
